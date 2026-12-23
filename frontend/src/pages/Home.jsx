@@ -3,9 +3,45 @@ import '../App.css'
 import { Link } from 'react-router-dom'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
-import { useEffect } from 'react'
-
+import { useEffect, useState } from 'react'
 function App() {
+  const [isSending, setIsSending] = useState(false)
+const [formResult, setFormResult] = useState("")
+
+const handleSubmit = async (event) => {
+  event.preventDefault()
+
+  setIsSending(true)
+  setFormResult("")
+
+  const form = event.target
+  const formData = new FormData(form)
+
+  formData.append(
+    "access_key",
+    "5767f115-c9f8-4465-8349-fcf687443c79"
+  )
+
+  try {
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData
+    })
+
+    const data = await response.json()
+
+    if (data.success) {
+      setFormResult("Your message has been sent successfully!")
+      form.reset()
+    } else {
+      setFormResult("Unable to send your message. Please try again.")
+    }
+  } catch (error) {
+    setFormResult("Something went wrong. Please try again.")
+  } finally {
+    setIsSending(false)
+  }
+}
   useEffect(() => {
   AOS.init({
     duration: 1000,
@@ -542,61 +578,75 @@ function App() {
 
             <h3>Send me a message</h3>
 
-            <form
-              action="mailto:abhasvarma@gmail.com"
-              method="post"
-              encType="text/plain"
-            >
+            <form onSubmit={handleSubmit}>
 
-              <div className="form-group">
-                <label htmlFor="contact-name">Your Name</label>
-                <input
-                  type="text"
-                  id="contact-name"
-                  name="Name"
-                  placeholder="Enter your name"
-                  required
-                />
-              </div>
+  <input
+    type="checkbox"
+    name="botcheck"
+    style={{ display: "none" }}
+    tabIndex="-1"
+    autoComplete="off"
+  />
 
-              <div className="form-group">
-                <label htmlFor="contact-email">Your Email</label>
-                <input
-                  type="email"
-                  id="contact-email"
-                  name="Email"
-                  placeholder="Enter your email"
-                  required
-                />
-              </div>
+  <div className="form-group">
+    <label htmlFor="contact-name">Your Name</label>
+    <input
+      type="text"
+      id="contact-name"
+      name="name"
+      placeholder="Enter your name"
+      required
+    />
+  </div>
 
-              <div className="form-group">
-                <label htmlFor="contact-subject">Subject</label>
-                <input
-                  type="text"
-                  id="contact-subject"
-                  name="Subject"
-                  placeholder="What is this about?"
-                  required
-                />
-              </div>
+  <div className="form-group">
+    <label htmlFor="contact-email">Your Email</label>
+    <input
+      type="email"
+      id="contact-email"
+      name="email"
+      placeholder="Enter your email"
+      required
+    />
+  </div>
 
-              <div className="form-group">
-                <label htmlFor="contact-message">Message</label>
-                <textarea
-                  id="contact-message"
-                  name="Message"
-                  rows="5"
-                  placeholder="Write your message here..."
-                  required
-                ></textarea>
-              </div>
+  <div className="form-group">
+    <label htmlFor="contact-subject">Subject</label>
+    <input
+      type="text"
+      id="contact-subject"
+      name="subject"
+      placeholder="What is this about?"
+      required
+    />
+  </div>
 
-              <button type="submit" className="contact-submit">
-                Send Message <span>↗</span>
-              </button>
+  <div className="form-group">
+    <label htmlFor="contact-message">Message</label>
+    <textarea
+      id="contact-message"
+      name="message"
+      rows="5"
+      placeholder="Write your message here..."
+      required
+    ></textarea>
+  </div>
 
-            </form>
+  <button
+    type="submit"
+    className="contact-submit"
+    disabled={isSending}
+  >
+    {isSending ? "Sending..." : "Send Message ↗"}
+  </button>
+
+  {formResult && (
+    <p className="form-result" role="status">
+      {formResult}
+    </p>
+  )}
+
+</form>
 
           </div>
 
