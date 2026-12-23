@@ -66,7 +66,7 @@ function CarSaleProject() {
         </div>
 
         <a
-          href="https://github.com/abhasvarma-123/CarSaleManagementSystem-"
+          href="https://github.com/abhasvarma-123/CarSaleManagementSystem.git"
           target="_blank"
           rel="noreferrer"
           className="primary-button"
